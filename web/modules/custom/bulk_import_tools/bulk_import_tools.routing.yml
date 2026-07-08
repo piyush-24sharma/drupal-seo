@@ -1,0 +1,23 @@
+bulk_import_tools.import:
+  path: '/admin/content/bulk-import-tools'
+  defaults:
+    _title: 'Bulk Import Tools'
+    _form: '\Drupal\bulk_import_tools\Form\ImportForm'
+  requirements:
+    _permission: 'administer bulk import tools'
+
+bulk_import_tools.sample_download:
+  path: '/admin/content/bulk-import-tools/sample/{type}'
+  defaults:
+    _controller: '\Drupal\bulk_import_tools\Controller\SampleDownloadController::download'
+  requirements:
+    _permission: 'access content'
+    type: 'redirect|hreflang'
+
+bulk_import_tools.settings:
+  path: '/admin/config/content/bulk-import-tools'
+  defaults:
+    _form: '\Drupal\bulk_import_tools\Form\SettingsForm'
+    _title: 'Bulk Import Tools'
+  requirements:
+    _permission: 'administer site configuration'

@@ -1,0 +1,50 @@
+services:
+
+  db:
+    image: mariadb:11.4
+    container_name: drupal11_db
+
+    restart: unless-stopped
+
+    environment:
+      MARIADB_ROOT_PASSWORD: root123
+      MARIADB_DATABASE: drupal11
+      MARIADB_USER: drupal
+      MARIADB_PASSWORD: drupal123
+
+    ports:
+      - "3307:3306"
+
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+  php:
+    build:
+      context: .
+      dockerfile: php/Dockerfile
+
+    container_name: drupal11_php
+
+    restart: unless-stopped
+
+    depends_on:
+      - db
+
+    ports:
+      - "8080:80"
+
+    working_dir: /var/www/html/drupal11-import-tool
+
+    volumes:
+      - /var/www/html:/var/www/html
+
+    environment:
+      APACHE_DOCUMENT_ROOT: /var/www/html/drupal11-import-tool/web
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    ports:
+      - "8081:80"
+
+volumes:
+  mariadb_data:

@@ -1,0 +1,82 @@
+services:
+  logger.channel.bulk_import_tools:
+    parent: logger.channel_base
+    arguments: ["bulk_import_tools"]
+
+  #
+  # Core services
+  #
+  bulk_import_tools.file_reader:
+    class: Drupal\bulk_import_tools\Service\FileReader
+    arguments:
+      - "@file_system"
+
+  bulk_import_tools.import_manager:
+    class: Drupal\bulk_import_tools\Service\ImportManager
+    arguments:
+      - "@bulk_import_tools.file_reader"
+      - !tagged_iterator bulk_import_tools.processor
+
+  bulk_import_tools.import_form_handler:
+    class: Drupal\bulk_import_tools\Service\ImportFormHandler
+    arguments:
+      - "@entity_type.manager"
+      - "@bulk_import_tools.import_manager"
+
+  bulk_import_tools.import_report_builder:
+    class: Drupal\bulk_import_tools\Service\ImportReportBuilder
+    arguments:
+      - "@messenger"
+
+  #
+  # Repositories
+  #
+  bulk_import_tools.redirect_repository:
+    class: Drupal\bulk_import_tools\Repository\RedirectRepository
+    arguments:
+      - "@entity_type.manager"
+
+  bulk_import_tools.node_repository:
+    class: Drupal\bulk_import_tools\Repository\NodeRepository
+    arguments:
+      - "@entity_type.manager"
+      - "@path_alias.manager"
+      - "@language_manager"
+      - "@config.factory"
+
+  #
+  # Validators
+  #
+  bulk_import_tools.redirect_validator:
+    class: Drupal\bulk_import_tools\Validator\RedirectRowValidator
+    arguments:
+      - "@path.validator"
+      - "@request_stack"
+
+  bulk_import_tools.hreflang_validator:
+    class: Drupal\bulk_import_tools\Validator\HreflangRowValidator
+    arguments:
+      - "@language_manager"
+      - "@bulk_import_tools.node_repository"
+      - "@request_stack"
+
+  #
+  # Processors
+  #
+  bulk_import_tools.redirect_processor:
+    class: Drupal\bulk_import_tools\Service\Processor\RedirectProcessor
+    arguments:
+      - "@bulk_import_tools.redirect_repository"
+      - "@bulk_import_tools.redirect_validator"
+      - "@logger.channel.bulk_import_tools"
+    tags:
+      - { name: bulk_import_tools.processor }
+
+  bulk_import_tools.hreflang_processor:
+    class: Drupal\bulk_import_tools\Service\Processor\HreflangProcessor
+    arguments:
+      - "@bulk_import_tools.node_repository"
+      - "@bulk_import_tools.hreflang_validator"
+      - "@logger.channel.bulk_import_tools"
+    tags:
+      - { name: bulk_import_tools.processor }

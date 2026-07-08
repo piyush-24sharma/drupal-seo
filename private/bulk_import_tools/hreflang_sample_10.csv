@@ -1,0 +1,3 @@
+PAGE_URL,HREFLANG,TARGET_URL
+http://localhost:8080/old-home,en,http://localhost:8080/old-home
+http://localhost:8080/en-GB/old-home,en-GB,http://localhost:8080/en-GB/old-home
