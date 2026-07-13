@@ -10,283 +10,286 @@ use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\redirect\Entity\Redirect;
 
+/**
+ * Repository class to handle redirects.
+ */
 final readonly class RedirectRepository
 {
 
-    public function __construct(
-        private EntityTypeManagerInterface $entityTypeManager,
-    ) {}
+  public function __construct(
+    private EntityTypeManagerInterface $entityTypeManager,
+  ) {}
 
-    /**
-     * Redirect storage.
-     */
-    private function storage(): EntityStorageInterface
-    {
-        /** @var \Drupal\Core\Entity\EntityStorageInterface $storage */
-        $storage = $this->entityTypeManager->getStorage('redirect');
+  /**
+   * Redirect storage.
+   */
+  private function storage(): EntityStorageInterface
+  {
+    /** @var \Drupal\Core\Entity\EntityStorageInterface $storage */
+    $storage = $this->entityTypeManager->getStorage('redirect');
 
-        return $storage;
+    return $storage;
+  }
+
+  /**
+   * Find redirect by source path.
+   */
+  public function find(string $source): ?Redirect
+  {
+
+    $source = $this->normalizeSource($source);
+
+    $ids = $this->storage()
+      ->getQuery()
+      ->accessCheck(FALSE)
+      ->condition('redirect_source.path', $source)
+      ->range(0, 1)
+      ->execute();
+
+    if (!$ids) {
+      return NULL;
     }
 
-    /**
-     * Find redirect by source path.
-     */
-    public function find(string $source): ?Redirect
-    {
+    /** @var \Drupal\redirect\Entity\Redirect|null $redirect */
+    $redirect = $this->storage()->load(reset($ids));
 
-        $source = $this->normalizeSource($source);
+    return $redirect;
+  }
 
-        $ids = $this->storage()
-            ->getQuery()
-            ->accessCheck(FALSE)
-            ->condition('redirect_source.path', $source)
-            ->range(0, 1)
-            ->execute();
+  /**
+   * Redirect exists?
+   */
+  public function exists(string $source): bool
+  {
+    return $this->find($source) instanceof Redirect;
+  }
 
-        if (!$ids) {
-            return NULL;
+  /**
+   * Save redirect.
+   */
+  public function save(
+    string $source,
+    string $destination,
+    int $status,
+    ImportMode $mode,
+  ): SaveResult {
+
+    $redirect = $this->find($source);
+
+    switch ($mode) {
+
+      case ImportMode::CREATE:
+
+        if ($redirect) {
+          return SaveResult::SKIPPED;
         }
 
-        /** @var \Drupal\redirect\Entity\Redirect|null $redirect */
-        $redirect = $this->storage()->load(reset($ids));
+        $this->create($source, $destination, $status);
 
-        return $redirect;
-    }
+        return SaveResult::CREATED;
 
-    /**
-     * Redirect exists?
-     */
-    public function exists(string $source): bool
-    {
-        return $this->find($source) instanceof Redirect;
-    }
+      case ImportMode::UPDATE:
 
-    /**
-     * Save redirect.
-     */
-    public function save(
-        string $source,
-        string $destination,
-        int $status,
-        ImportMode $mode,
-    ): SaveResult {
-
-        $redirect = $this->find($source);
-
-        switch ($mode) {
-
-            case ImportMode::CREATE:
-
-                if ($redirect) {
-                    return SaveResult::SKIPPED;
-                }
-
-                $this->create($source, $destination, $status);
-
-                return SaveResult::CREATED;
-
-            case ImportMode::UPDATE:
-
-                if (!$redirect) {
-                    return SaveResult::SKIPPED;
-                }
-
-                if ($this->isUnchanged($redirect, $destination, $status)) {
-                    return SaveResult::SKIPPED;
-                }
-
-                $this->update($redirect, $destination, $status);
-
-                return SaveResult::UPDATED;
-
-            case ImportMode::UPSERT:
-
-                if (!$redirect) {
-
-                    $this->create($source, $destination, $status);
-
-                    return SaveResult::CREATED;
-                }
-
-                if ($this->isUnchanged($redirect, $destination, $status)) {
-                    return SaveResult::SKIPPED;
-                }
-
-                $this->update($redirect, $destination, $status);
-
-                return SaveResult::UPDATED;
-        }
-    }
-
-    /**
-     * Create redirect.
-     */
-    public function create(
-        string $source,
-        string $destination,
-        int $status,
-    ): Redirect {
-
-        /** @var \Drupal\redirect\Entity\Redirect $redirect */
-        $redirect = $this->storage()->create([
-
-            'redirect_source' => [
-                'path' => $this->normalizeSource($source),
-            ],
-
-            'redirect_redirect' => [
-                'uri' => $this->buildDestinationUri($destination),
-            ],
-
-            'status_code' => $status,
-
-        ]);
-
-        $redirect->save();
-
-        return $redirect;
-    }
-
-    /**
-     * Update redirect.
-     */
-    public function update(
-        Redirect $redirect,
-        string $destination,
-        int $status,
-    ): void {
-
-        $redirect->set('redirect_redirect', [
-            'uri' => $this->buildDestinationUri($destination),
-        ]);
-
-        $redirect->set('status_code', $status);
-
-        $redirect->save();
-    }
-
-    /**
-     * Delete redirect.
-     */
-    public function delete(
-        Redirect $redirect,
-    ): void {
-
-        $redirect->delete();
-    }
-
-    /**
-     * Normalize source path.
-     */
-    public function normalizeSource(
-        string $path,
-    ): string {
-
-        $path = trim($path);
-
-        if ($path === '') {
-            return '/';
+        if (!$redirect) {
+          return SaveResult::SKIPPED;
         }
 
-        if (filter_var($path, FILTER_VALIDATE_URL)) {
-
-            $parts = parse_url($path);
-
-            $path = $parts['path'] ?? '/';
+        if ($this->isUnchanged($redirect, $destination, $status)) {
+          return SaveResult::SKIPPED;
         }
 
-        if (!str_starts_with($path, '/')) {
-            $path = '/' . $path;
+        $this->update($redirect, $destination, $status);
+
+        return SaveResult::UPDATED;
+
+      case ImportMode::UPSERT:
+
+        if (!$redirect) {
+
+          $this->create($source, $destination, $status);
+
+          return SaveResult::CREATED;
         }
 
-        return rtrim($path, '/') ?: '/';
+        if ($this->isUnchanged($redirect, $destination, $status)) {
+          return SaveResult::SKIPPED;
+        }
+
+        $this->update($redirect, $destination, $status);
+
+        return SaveResult::UPDATED;
+    }
+  }
+
+  /**
+   * Create redirect.
+   */
+  public function create(
+    string $source,
+    string $destination,
+    int $status,
+  ): Redirect {
+
+    /** @var \Drupal\redirect\Entity\Redirect $redirect */
+    $redirect = $this->storage()->create([
+
+      'redirect_source' => [
+        'path' => $this->normalizeSource($source),
+      ],
+
+      'redirect_redirect' => [
+        'uri' => $this->buildDestinationUri($destination),
+      ],
+
+      'status_code' => $status,
+
+    ]);
+
+    $redirect->save();
+
+    return $redirect;
+  }
+
+  /**
+   * Update redirect.
+   */
+  public function update(
+    Redirect $redirect,
+    string $destination,
+    int $status,
+  ): void {
+
+    $redirect->set('redirect_redirect', [
+      'uri' => $this->buildDestinationUri($destination),
+    ]);
+
+    $redirect->set('status_code', $status);
+
+    $redirect->save();
+  }
+
+  /**
+   * Delete redirect.
+   */
+  public function delete(
+    Redirect $redirect,
+  ): void {
+
+    $redirect->delete();
+  }
+
+  /**
+   * Normalize source path.
+   */
+  public function normalizeSource(
+    string $path,
+  ): string {
+
+    $path = trim($path);
+
+    if ($path === '') {
+      return '/';
     }
 
-    /**
-     * Build destination URI.
-     */
-    public function buildDestinationUri(
-        string $destination,
-    ): string {
+    if (filter_var($path, FILTER_VALIDATE_URL)) {
 
-        $destination = trim($destination);
+      $parts = parse_url($path);
 
-        if ($destination === '') {
-            return 'internal:/';
-        }
-
-        if (filter_var($destination, FILTER_VALIDATE_URL)) {
-
-            $host = parse_url($destination, PHP_URL_HOST);
-
-            $currentHost = parse_url(\Drupal::request()->getSchemeAndHttpHost(), PHP_URL_HOST);
-
-            if (
-                strtolower((string) $host) === strtolower((string) $currentHost)
-            ) {
-
-                $destination = parse_url($destination, PHP_URL_PATH) ?: '/';
-            } else {
-
-                return $destination;
-            }
-        }
-
-        if (str_starts_with($destination, 'internal:')) {
-            return $destination;
-        }
-
-        if (!str_starts_with($destination, '/')) {
-            $destination = '/' . $destination;
-        }
-
-        return 'internal:' . $destination;
+      $path = $parts['path'] ?? '/';
     }
 
-    /**
-     * External URL?
-     */
-    private function isExternal(
-        string $url,
-    ): bool {
-
-        return filter_var(
-            $url,
-            FILTER_VALIDATE_URL
-        ) !== FALSE;
+    if (!str_starts_with($path, '/')) {
+      $path = '/' . $path;
     }
 
-    /**
-     * Find existing redirect or NULL.
-     */
-    public function load(
-        string $source,
-    ): ?Redirect {
+    return rtrim($path, '/') ?: '/';
+  }
 
-        return $this->find($source);
+  /**
+   * Build destination URI.
+   */
+  public function buildDestinationUri(
+    string $destination,
+  ): string {
+
+    $destination = trim($destination);
+
+    if ($destination === '') {
+      return 'internal:/';
     }
 
-    /**
-     * Determine whether the redirect already matches the incoming data.
-     */
-    private function isUnchanged(
-        Redirect $redirect,
-        string $destination,
-        int $status,
-    ): bool {
+    if (filter_var($destination, FILTER_VALIDATE_URL)) {
 
-        $currentDestination = $redirect
-            ->get('redirect_redirect')
-            ->first()
-            ->getValue()['uri'];
+      $host = parse_url($destination, PHP_URL_HOST);
 
-        $newDestination = $this->buildDestinationUri($destination);
+      $currentHost = parse_url(\Drupal::request()->getSchemeAndHttpHost(), PHP_URL_HOST);
 
-        $currentStatus = (int) $redirect
-            ->get('status_code')
-            ->value;
+      if (
+        strtolower((string) $host) === strtolower((string) $currentHost)
+      ) {
 
-        return $currentDestination === $newDestination
-            && $currentStatus === $status;
+        $destination = parse_url($destination, PHP_URL_PATH) ?: '/';
+      } else {
+
+        return $destination;
+      }
     }
+
+    if (str_starts_with($destination, 'internal:')) {
+      return $destination;
+    }
+
+    if (!str_starts_with($destination, '/')) {
+      $destination = '/' . $destination;
+    }
+
+    return 'internal:' . $destination;
+  }
+
+  /**
+   * External URL?
+   */
+  private function isExternal(
+    string $url,
+  ): bool {
+
+    return filter_var(
+      $url,
+      FILTER_VALIDATE_URL
+    ) !== FALSE;
+  }
+
+  /**
+   * Find existing redirect or NULL.
+   */
+  public function load(
+    string $source,
+  ): ?Redirect {
+
+    return $this->find($source);
+  }
+
+  /**
+   * Determine whether the redirect already matches the incoming data.
+   */
+  private function isUnchanged(
+    Redirect $redirect,
+    string $destination,
+    int $status,
+  ): bool {
+
+    $currentDestination = $redirect
+      ->get('redirect_redirect')
+      ->first()
+      ->getValue()['uri'];
+
+    $newDestination = $this->buildDestinationUri($destination);
+
+    $currentStatus = (int) $redirect
+      ->get('status_code')
+      ->value;
+
+    return $currentDestination === $newDestination
+      && $currentStatus === $status;
+  }
 }

@@ -15,6 +15,7 @@ final readonly class HreflangRowValidator
   public function __construct(
     private LanguageManagerInterface $languageManager,
     private NodeRepository $nodeRepository,
+    private RequestStack $requestStack,
   ) {}
 
   /**
@@ -57,13 +58,7 @@ final readonly class HreflangRowValidator
 
       return $errors;
     }
-    \Drupal::logger('bulk_import_tools')->notice(
-      'VALIDATOR DEBUG: exists(@url) = @exists',
-      [
-        '@url' => $pageUrl,
-        '@exists' => $this->nodeRepository->exists($pageUrl) ? 'TRUE' : 'FALSE',
-      ]
-    );
+
     if (!$this->nodeRepository->exists($pageUrl)) {
 
       $errors[] = new ImportError(

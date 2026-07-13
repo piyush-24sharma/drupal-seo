@@ -22,11 +22,26 @@ services:
     arguments:
       - "@entity_type.manager"
       - "@bulk_import_tools.import_manager"
+      - "@bulk_import_tools.ai_import_normalizer"
 
   bulk_import_tools.import_report_builder:
     class: Drupal\bulk_import_tools\Service\ImportReportBuilder
     arguments:
       - "@messenger"
+
+  bulk_import_tools.gemini_client:
+    class: Drupal\bulk_import_tools\Service\Ai\GeminiClient
+    arguments:
+      - "@http_client"
+      - "@config.factory"
+      - "@logger.channel.bulk_import_tools"
+
+  bulk_import_tools.ai_import_normalizer:
+    class: Drupal\bulk_import_tools\Service\Ai\AiImportNormalizer
+    arguments:
+      - "@file_system"
+      - "@config.factory"
+      - "@bulk_import_tools.gemini_client"
 
   #
   # Repositories
@@ -47,11 +62,11 @@ services:
   #
   # Validators
   #
-  bulk_import_tools.redirect_validator:
+  bulk_import_tools.redirect_row_validator:
     class: Drupal\bulk_import_tools\Validator\RedirectRowValidator
     arguments:
       - "@path.validator"
-      - "@request_stack"
+      - "@config.factory"
 
   bulk_import_tools.hreflang_validator:
     class: Drupal\bulk_import_tools\Validator\HreflangRowValidator
@@ -67,7 +82,7 @@ services:
     class: Drupal\bulk_import_tools\Service\Processor\RedirectProcessor
     arguments:
       - "@bulk_import_tools.redirect_repository"
-      - "@bulk_import_tools.redirect_validator"
+      - "@bulk_import_tools.redirect_row_validator"
       - "@logger.channel.bulk_import_tools"
     tags:
       - { name: bulk_import_tools.processor }

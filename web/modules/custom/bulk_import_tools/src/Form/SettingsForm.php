@@ -7,8 +7,10 @@ namespace Drupal\bulk_import_tools\Form;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
 
-final class SettingsForm extends ConfigFormBase
-{
+/**
+ * Provides the bulk import settings form.
+ */
+final class SettingsForm extends ConfigFormBase {
 
   /**
    * Configuration name.
@@ -18,24 +20,19 @@ final class SettingsForm extends ConfigFormBase
   /**
    * {@inheritdoc}
    */
-  public function getFormId(): string
-  {
+  public function getFormId(): string {
     return 'bulk_import_tools_settings_form';
   }
 
   /**
    * {@inheritdoc}
    */
-  protected function getEditableConfigNames(): array
-  {
+  protected function getEditableConfigNames(): array {
     return [
       self::CONFIG_NAME,
     ];
   }
 
-  /**
-   * {@inheritdoc}
-   */
   /**
    * {@inheritdoc}
    */
@@ -52,6 +49,12 @@ final class SettingsForm extends ConfigFormBase
       '#description' => $this->t('Settings used by the hreflang importer.'),
       '#open' => TRUE,
     ];
+    $form['hreflang']['redirect_source_base_url'] = [
+      '#type' => 'url',
+      '#title' => $this->t('Redirect source base URL'),
+      '#description' => $this->t('Base URL of current envionment.'),
+      '#default_value' => $config->get('hreflang.redirect_source_base_url') ?? '',
+    ];
 
     $form['hreflang']['metatag_field'] = [
       '#type' => 'textfield',
@@ -60,6 +63,43 @@ final class SettingsForm extends ConfigFormBase
       '#default_value' => $config->get('hreflang.metatag_field') ?? 'field_meta_tags',
       '#required' => TRUE,
       '#maxlength' => 64,
+    ];
+
+    $form['ai'] = [
+      '#type' => 'details',
+      '#title' => $this->t('AI Normalization'),
+      '#description' => $this->t('Settings used to convert client-provided files into the required import CSV format.'),
+      '#open' => TRUE,
+    ];
+
+    $form['ai']['enabled'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Enable Gemini normalization'),
+      '#default_value' => (bool) $config->get('ai.enabled'),
+    ];
+
+    $form['ai']['api_key'] = [
+      '#type' => 'password',
+      '#title' => $this->t('Gemini API key'),
+      '#description' => $this->t('Leave blank to keep the existing key.'),
+      '#default_value' => '',
+    ];
+
+    $form['ai']['model'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Gemini model'),
+      '#default_value' => $config->get('ai.model') ?? 'gemini-flash-latest',
+      '#required' => TRUE,
+      '#maxlength' => 128,
+    ];
+
+    $form['ai']['max_rows'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Maximum rows sent to Gemini'),
+      '#default_value' => $config->get('ai.max_rows') ?? 250,
+      '#min' => 1,
+      '#max' => 2000,
+      '#required' => TRUE,
     ];
 
     return parent::buildForm(
@@ -101,6 +141,14 @@ final class SettingsForm extends ConfigFormBase
         ),
       );
     }
+
+    $model = trim((string) $form_state->getValue('model'));
+    if ($model === '') {
+      $form_state->setErrorByName(
+        'model',
+        $this->t('Please enter a Gemini model name.'),
+      );
+    }
   }
 
   /**
@@ -111,19 +159,48 @@ final class SettingsForm extends ConfigFormBase
     FormStateInterface $form_state,
   ): void {
 
-    $this->configFactory()
-      ->getEditable(self::CONFIG_NAME)
+    $config = $this->configFactory()
+      ->getEditable(self::CONFIG_NAME);
+
+    $config
       ->set(
         'hreflang.metatag_field',
         trim(
           (string) $form_state->getValue('metatag_field')
         ),
       )
-      ->save();
+      ->set(
+        'hreflang.redirect_source_base_url',
+        trim(
+          (string) $form_state->getValue('redirect_source_base_url')
+        ),
+      )
+      ->set(
+        'ai.enabled',
+        (bool) $form_state->getValue('enabled'),
+      )
+      ->set(
+        'ai.model',
+        trim((string) $form_state->getValue('model')),
+      )
+      ->set(
+        'ai.max_rows',
+        (int) $form_state->getValue('max_rows'),
+      );
+
+    $apiKey = trim((string) $form_state->getValue('api_key'));
+
+    if ($apiKey !== '') {
+      $config
+        ->set('ai.api_key', $apiKey);
+    }
+
+    $config->save();
 
     parent::submitForm(
       $form,
       $form_state,
     );
   }
+
 }

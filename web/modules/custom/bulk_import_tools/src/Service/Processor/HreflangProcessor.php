@@ -18,8 +18,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Processor responsible for importing hreflang mappings from CSV files.
  */
-final class HreflangProcessor implements ImportProcessorInterface
-{
+final class HreflangProcessor implements ImportProcessorInterface {
 
   /**
    * Required columns.
@@ -39,8 +38,7 @@ final class HreflangProcessor implements ImportProcessorInterface
   /**
    * {@inheritdoc}
    */
-  public function type(): ImportType
-  {
+  public function type(): ImportType {
 
     return ImportType::HREFLANG;
   }
@@ -64,19 +62,6 @@ final class HreflangProcessor implements ImportProcessorInterface
     }
 
     $knownPairs = [];
-    $this->logger->notice(
-      'Headers: <pre>@headers</pre>',
-      [
-        '@headers' => print_r($file->headers(), TRUE),
-      ]
-    );
-
-    $this->logger->notice(
-      'Rows: <pre>@rows</pre>',
-      [
-        '@rows' => print_r($file->rows(), TRUE),
-      ]
-    );
     foreach ($file->rows() as $index => $row) {
 
       foreach (
@@ -101,31 +86,22 @@ final class HreflangProcessor implements ImportProcessorInterface
     ImportFile $file,
     ImportMode $mode,
   ): ImportResult {
-    $this->logger->notice('=== IMPORT() ENTERED ===');
-    $this->logger->notice(
-      'Mode: @mode',
-      ['@mode' => $mode->value]
-    );
 
     $result = new ImportResult();
 
-    /*
-   * Count processed CSV rows.
-   */
+    // Count processed CSV rows.
     foreach ($file->rows() as $row) {
       $result->incrementProcessed();
     }
 
-    /*
-   * Group all rows by page.
-   */
+    // Group all rows by page.
     $pages = $this->groupRowsByPage(
       $file->rows(),
     );
 
     /*
-   * CREATE mode is not applicable for hreflang.
-   */
+     * CREATE mode is not applicable for hreflang.
+     */
     if ($mode === ImportMode::CREATE) {
 
       foreach ($pages as $pageUrl => $hreflangs) {
@@ -136,8 +112,8 @@ final class HreflangProcessor implements ImportProcessorInterface
     }
 
     /*
-   * Import page by page.
-   */
+     * Import page by page.
+     */
     foreach ($pages as $pageUrl => $hreflangs) {
 
       try {
@@ -161,7 +137,8 @@ final class HreflangProcessor implements ImportProcessorInterface
             $result->incrementFailed();
             break;
         }
-      } catch (\Throwable $exception) {
+      }
+      catch (\Throwable $exception) {
 
         $result->incrementFailed();
 
@@ -220,6 +197,8 @@ final class HreflangProcessor implements ImportProcessorInterface
    * Group rows by page URL.
    *
    * @return array<string,array<string,string>>
+   *   The grouped rows keyed by page URL, where each value is a
+   *   Map of hreflang codes to target URLs.
    */
   private function groupRowsByPage(
     array $rows,
@@ -246,4 +225,5 @@ final class HreflangProcessor implements ImportProcessorInterface
 
     return $pages;
   }
+
 }

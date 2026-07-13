@@ -127,6 +127,12 @@ final class ImportForm extends FormBase
       '#title' => $this->t('Validate only'),
     ];
 
+    $form['normalize_with_ai'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Normalize file before processing'),
+      '#description' => $this->t('Convert client-provided files into the required import CSV format before validation/import. Uses built-in rules first and Gemini AI when needed.'),
+    ];
+
     $form['actions'] = [
       '#type' => 'actions',
     ];
@@ -169,6 +175,7 @@ final class ImportForm extends FormBase
         type: ImportType::from($form_state->getValue('import_type')),
         mode: ImportMode::from($form_state->getValue('import_mode')),
         validateOnly: (bool) $form_state->getValue('validate_only'),
+        normalizeWithAi: (bool) $form_state->getValue('normalize_with_ai'),
       );
 
       $this->reportBuilder->display($result);
