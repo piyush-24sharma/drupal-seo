@@ -12,7 +12,7 @@ use Drupal\Core\File\FileSystemInterface;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
- *
+ * Normalizes AI-import files into Drupal-compatible CSV data.
  */
 final readonly class AiImportNormalizer {
 
@@ -40,6 +40,7 @@ final readonly class AiImportNormalizer {
    * Normalizes an uploaded file and returns a new Drupal stream wrapper URI.
    *
    * @return array{filepath:string,filename:string}
+   *   Drupal stream wrapper URI.
    */
   public function normalize(
     string $filepath,
@@ -159,8 +160,8 @@ final readonly class AiImportNormalizer {
   ): array {
 
     return match ($type) {
-      ImportType::HREFLANG => $this->normalizeKnownHreflang($rawRows),
-      ImportType::REDIRECT => $this->normalizeSimpleRedirect($rawRows),
+      ImportType::Hreflang => $this->normalizeKnownHreflang($rawRows),
+      ImportType::Redirect => $this->normalizeSimpleRedirect($rawRows),
     };
   }
 
@@ -355,7 +356,7 @@ final readonly class AiImportNormalizer {
       );
     }
 
-    $headers = $type === ImportType::HREFLANG
+    $headers = $type === ImportType::Hreflang
       ? self::HREFLANG_HEADERS
       : self::REDIRECT_HEADERS;
 
@@ -446,6 +447,7 @@ final readonly class AiImportNormalizer {
    * Writes normalized rows as a CSV in private files.
    *
    * @return array{filepath:string,filename:string}
+   *   An array with filepath and file name.
    */
   private function writeNormalizedCsv(
     string $originalFilename,
@@ -453,7 +455,7 @@ final readonly class AiImportNormalizer {
     array $rows,
   ): array {
 
-    $headers = $type === ImportType::HREFLANG
+    $headers = $type === ImportType::Hreflang
       ? self::HREFLANG_HEADERS
       : self::REDIRECT_HEADERS;
 

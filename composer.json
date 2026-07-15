@@ -113,6 +113,8 @@
         "drupal/stage_file_proxy": "^4.0",
         "mglaman/phpstan-drupal": "^2.0",
         "phpstan/phpstan": "^2.2",
+        "sirbrillig/phpcs-variable-analysis": "^2.13",
+        "slevomat/coding-standard": "^8.30",
         "squizlabs/php_codesniffer": "^4.0"
     }
 }

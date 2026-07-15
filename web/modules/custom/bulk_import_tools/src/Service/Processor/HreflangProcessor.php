@@ -40,7 +40,7 @@ final class HreflangProcessor implements ImportProcessorInterface {
    */
   public function type(): ImportType {
 
-    return ImportType::HREFLANG;
+    return ImportType::Hreflang;
   }
 
   /**
@@ -90,7 +90,7 @@ final class HreflangProcessor implements ImportProcessorInterface {
     $result = new ImportResult();
 
     // Count processed CSV rows.
-    foreach ($file->rows() as $row) {
+    for ($i = 0, $count = count($file->rows()); $i < $count; $i++) {
       $result->incrementProcessed();
     }
 
@@ -102,7 +102,7 @@ final class HreflangProcessor implements ImportProcessorInterface {
     /*
      * CREATE mode is not applicable for hreflang.
      */
-    if ($mode === ImportMode::CREATE) {
+    if ($mode === ImportMode::Create) {
 
       foreach ($pages as $pageUrl => $hreflangs) {
         $result->incrementSkipped();
@@ -125,15 +125,15 @@ final class HreflangProcessor implements ImportProcessorInterface {
 
         switch ($status) {
 
-          case SaveResult::UPDATED:
+          case SaveResult::Updated:
             $result->incrementUpdated();
             break;
 
-          case SaveResult::SKIPPED:
+          case SaveResult::Skipped:
             $result->incrementSkipped();
             break;
 
-          case SaveResult::FAILED:
+          case SaveResult::Failed:
             $result->incrementFailed();
             break;
         }
@@ -152,15 +152,15 @@ final class HreflangProcessor implements ImportProcessorInterface {
               $exception->getMessage(),
             ),
           ),
-        );
+              );
 
         $this->logger->error(
-          'Hreflang import failed for "@url": @message',
-          [
-            '@url' => $pageUrl,
-            '@message' => $exception->getMessage(),
-          ],
-        );
+                'Hreflang import failed for "@url": @message',
+                [
+                  '@url' => $pageUrl,
+                  '@message' => $exception->getMessage(),
+                ],
+              );
       }
     }
 

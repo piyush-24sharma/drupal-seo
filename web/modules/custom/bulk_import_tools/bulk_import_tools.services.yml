@@ -58,6 +58,7 @@ services:
     class: Drupal\bulk_import_tools\Repository\RedirectRepository
     arguments:
       - "@entity_type.manager"
+      - "@request_stack"
 
   bulk_import_tools.node_repository:
     class: Drupal\bulk_import_tools\Repository\NodeRepository

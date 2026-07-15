@@ -1,14 +1,14 @@
 {
-    "phpcs.enable": true,
-    "phpcs.standard": "phpcs.xml",
-    "phpcs.executablePath": "/home/piyush/.config/composer/vendor/bin/phpcs",
-    "phpcs.autoConfigSearch": true,
+  "phpcs.enable": true,
+  "phpcs.standard": "${workspaceFolder}/phpcs.xml",
+  "phpcs.executablePath": "${workspaceFolder}/vendor/bin/phpcs",
+  "phpcs.autoConfigSearch": true,
 
-    "editor.codeActionsOnSave": {
-        "source.fixAll": "explicit"
-    },
+  "[php]": {
+    "editor.defaultFormatter": "bmewburn.vscode-intelephense-client"
+  },
 
-    "[php]": {
-        "editor.defaultFormatter": "bmewburn.vscode-intelephense-client"
-    }
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "explicit"
+  }
 }

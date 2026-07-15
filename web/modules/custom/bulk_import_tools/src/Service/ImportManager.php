@@ -11,12 +11,17 @@ use Drupal\bulk_import_tools\ValueObject\ImportResult;
 use Drupal\bulk_import_tools\Contract\ImportProcessorInterface;
 
 /**
- *
+ * Manages import processing by delegating to the appropriate import processor.
  */
 final class ImportManager {
 
   /**
+   * Constructs a new ImportManager.
+   *
+   * @param \Drupal\bulk_import_tools\Service\FileReader $fileReader
+   *   The file reader.
    * @param iterable<ImportProcessorInterface> $processors
+   *   The available import processors.
    */
   public function __construct(
     private readonly FileReader $fileReader,
@@ -24,7 +29,13 @@ final class ImportManager {
   ) {}
 
   /**
+   * Process an import request.
    *
+   * @param \Drupal\bulk_import_tools\ValueObject\ImportRequest $request
+   *   The import request.
+   *
+   * @return \Drupal\bulk_import_tools\ValueObject\ImportResult
+   *   The import result.
    */
   public function process(
     ImportRequest $request,

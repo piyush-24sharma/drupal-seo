@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\bulk_import_tools\Schema;
 
 /**
- *
+ * Defines the interface for bulk import schema metadata.
  */
 interface ImportSchemaInterface {
 

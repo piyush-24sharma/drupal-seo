@@ -10,7 +10,7 @@ use Drupal\Core\Language\LanguageManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
- *
+ * Validates hreflang import CSV rows.
  */
 final readonly class HreflangRowValidator {
 
@@ -24,10 +24,14 @@ final readonly class HreflangRowValidator {
    * Validate one CSV row.
    *
    * @param array $row
+   *   The row data.
    * @param int $line
+   *   The CSV line number.
    * @param array<string,bool> $knownPairs
+   *   Known page_url + hreflang pairs encountered so far.
    *
    * @return \Drupal\bulk_import_tools\ValueObject\ImportError[]
+   *   A list of import errors for the row.
    */
   public function validate(
     array $row,
@@ -101,19 +105,7 @@ final readonly class HreflangRowValidator {
         ),
           );
     }
-    // Elseif (
-    //   $langcode !== 'x-default'
-    //   && !$this->languageManager->getLanguage(strtolower($langcode))
-    // ) {.
-    // $errors[] = new ImportError(
-    //     $line,
-    //     'hreflang',
-    //     sprintf(
-    //       'Language "%s" is not configured.',
-    //       $langcode,
-    //     ),
-    //   );
-    // }.
+
     /*
      * Target URL.
      */
@@ -187,33 +179,6 @@ final readonly class HreflangRowValidator {
     }
 
     return strtolower($parts[0]) . '-' . strtolower($parts[1]);
-  }
-
-  /**
-   * Check whether the URL belongs to the current site.
-   */
-  private function isCurrentSiteUrl(
-    string $url,
-  ): bool {
-
-    if (!filter_var($url, FILTER_VALIDATE_URL)) {
-      return FALSE;
-    }
-
-    $host = strtolower(
-      (string) parse_url(
-        $url,
-        PHP_URL_HOST,
-      )
-    );
-
-    $currentHost = strtolower(
-      $this->requestStack
-        ->getCurrentRequest()
-        ->getHost()
-    );
-
-    return $host === $currentHost;
   }
 
 }

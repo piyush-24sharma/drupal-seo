@@ -13,7 +13,7 @@ use Drupal\node\NodeInterface;
 use Drupal\path_alias\AliasManagerInterface;
 
 /**
- *
+ * Repository for node-related data access and operations.
  */
 final readonly class NodeRepository {
 
@@ -185,7 +185,7 @@ final readonly class NodeRepository {
     }
 
     if ($meta == $originalMeta) {
-      return SaveResult::SKIPPED;
+      return SaveResult::Skipped;
     }
 
     $this->writeMetaTags(
@@ -193,7 +193,7 @@ final readonly class NodeRepository {
       $meta,
     );
 
-    return SaveResult::UPDATED;
+    return SaveResult::Updated;
   }
 
   /**

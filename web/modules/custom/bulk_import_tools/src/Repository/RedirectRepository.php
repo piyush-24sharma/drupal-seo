@@ -9,6 +9,7 @@ use Drupal\bulk_import_tools\Enum\SaveResult;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\redirect\Entity\Redirect;
+use Symfony\Component\HttpFoundation\RequestStack;
 
 /**
  * Repository class to handle redirects.
@@ -16,7 +17,8 @@ use Drupal\redirect\Entity\Redirect;
 final readonly class RedirectRepository {
 
   public function __construct(
-    private EntityTypeManagerInterface $entityTypeManager,
+    private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly RequestStack $requestStack,
   ) {}
 
   /**
@@ -74,46 +76,54 @@ final readonly class RedirectRepository {
 
     switch ($mode) {
 
-      case ImportMode::CREATE:
+      case ImportMode::Create:
 
         if ($redirect) {
-          return SaveResult::SKIPPED;
+          return SaveResult::Skipped;
         }
 
         $this->create($source, $destination, $status);
 
-        return SaveResult::CREATED;
+        return SaveResult::Created;
 
-      case ImportMode::UPDATE:
+      case ImportMode::Update:
 
         if (!$redirect) {
-          return SaveResult::SKIPPED;
+          return SaveResult::Skipped;
         }
 
         if ($this->isUnchanged($redirect, $destination, $status)) {
-          return SaveResult::SKIPPED;
+          return SaveResult::Skipped;
         }
 
         $this->update($redirect, $destination, $status);
 
-        return SaveResult::UPDATED;
+        return SaveResult::Updated;
 
-      case ImportMode::UPSERT:
+      case ImportMode::Upsert:
 
         if (!$redirect) {
 
           $this->create($source, $destination, $status);
 
-          return SaveResult::CREATED;
+          return SaveResult::Created;
         }
 
         if ($this->isUnchanged($redirect, $destination, $status)) {
-          return SaveResult::SKIPPED;
+          return SaveResult::Skipped;
         }
 
         $this->update($redirect, $destination, $status);
 
-        return SaveResult::UPDATED;
+        return SaveResult::Updated;
+
+      default:
+        throw new \LogicException(
+          sprintf(
+            'Unsupported import mode "%s".',
+            $mode->value,
+          ),
+        );
     }
   }
 
@@ -218,16 +228,14 @@ final readonly class RedirectRepository {
 
       $host = parse_url($destination, PHP_URL_HOST);
 
-      $currentHost = parse_url(\Drupal::request()->getSchemeAndHttpHost(), PHP_URL_HOST);
+      $request = $this->requestStack->getCurrentRequest();
 
-      if (
-        strtolower((string) $host) === strtolower((string) $currentHost)
-      ) {
+      $currentHost = $request?->getHost() ?? '';
 
+      if (strtolower((string) $host) === strtolower((string) $currentHost)) {
         $destination = parse_url($destination, PHP_URL_PATH) ?: '/';
       }
       else {
-
         return $destination;
       }
     }
@@ -241,19 +249,6 @@ final readonly class RedirectRepository {
     }
 
     return 'internal:' . $destination;
-  }
-
-  /**
-   * External URL?
-   */
-  private function isExternal(
-    string $url,
-  ): bool {
-
-    return filter_var(
-      $url,
-      FILTER_VALIDATE_URL
-    ) !== FALSE;
   }
 
   /**

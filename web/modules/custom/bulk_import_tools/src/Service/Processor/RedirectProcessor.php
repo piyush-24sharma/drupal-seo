@@ -13,10 +13,11 @@ use Drupal\bulk_import_tools\Validator\RedirectRowValidator;
 use Drupal\bulk_import_tools\ValueObject\ImportError;
 use Drupal\bulk_import_tools\ValueObject\ImportFile;
 use Drupal\bulk_import_tools\ValueObject\ImportResult;
+use Drupal\bulk_import_tools\ValueObject\ProcessedRow;
 use Psr\Log\LoggerInterface;
 
 /**
- *
+ * Processor class for imported redirection records.
  */
 final class RedirectProcessor implements ImportProcessorInterface {
 
@@ -47,7 +48,7 @@ final class RedirectProcessor implements ImportProcessorInterface {
    * {@inheritdoc}
    */
   public function type(): ImportType {
-    return ImportType::REDIRECT;
+    return ImportType::Redirect;
   }
 
   /**
@@ -108,34 +109,44 @@ final class RedirectProcessor implements ImportProcessorInterface {
           mode: $mode,
         );
 
-        if ($status === SaveResult::CREATED) {
-          $result->incrementImported();
-        }
-        elseif ($status === SaveResult::UPDATED) {
-          $result->incrementUpdated();
-        }
-        elseif ($status === SaveResult::SKIPPED) {
-          $result->incrementSkipped();
-        }
-        elseif ($status === SaveResult::FAILED) {
-          $result->incrementFailed();
-        }
-        else {
-          throw new \RuntimeException(
-            sprintf('Unexpected SaveResult: %s', $status->value)
-                  );
+        switch ($status) {
+
+          case SaveResult::Created:
+            $result->incrementImported();
+            break;
+
+          case SaveResult::Updated:
+            $result->incrementUpdated();
+            break;
+
+          case SaveResult::Skipped:
+            $result->incrementSkipped();
+            break;
+
+          case SaveResult::Failed:
+            $result->incrementFailed();
+            break;
+
+          default:
+            throw new \RuntimeException(
+              sprintf('Unexpected SaveResult: %s', $status->value)
+            );
         }
 
-        $this->logger->notice(
-          'Counters => P:@p I:@i U:@u S:@s F:@f',
-          [
-            '@p' => $result->processed(),
-            '@i' => $result->imported(),
-            '@u' => $result->updated(),
-            '@s' => $result->skipped(),
-            '@f' => $result->failed(),
-          ]
-        );
+        /*
+         * Store the processed row for reporting.
+         */
+        if ($status !== SaveResult::Failed) {
+          $result->addProcessedRow(
+            new ProcessedRow(
+              row: $index + 2,
+              source: (string) $row['source'],
+              destination: (string) $row['destination'],
+              status: (int) $row['status'],
+              result: $status,
+            ),
+          );
+        }
       }
       catch (\Throwable $exception) {
 

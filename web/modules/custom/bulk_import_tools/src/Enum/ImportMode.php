@@ -5,28 +5,32 @@ declare(strict_types=1);
 namespace Drupal\bulk_import_tools\Enum;
 
 /**
+ * Defines import operation modes used by the bulk import tools.
  *
+ * - CREATE: create new entities only
+ * - UPDATE: update existing entities only
+ * - UPSERT: create new or update existing entities.
  */
 enum ImportMode: string {
 
-  case CREATE = 'create';
+  case Create = 'create';
 
-  case UPDATE = 'update';
+  case Update = 'update';
 
-  case UPSERT = 'upsert';
+  case Upsert = 'upsert';
 
   /**
-   *
+   * Gets the human-readable label for the import mode.
    */
   public function label(): string {
 
     return match ($this) {
 
-      self::CREATE => 'Create Only',
+      self::Create => 'Create Only',
 
-      self::UPDATE => 'Update Existing',
+      self::Update => 'Update Existing',
 
-      self::UPSERT => 'Create or Update',
+      self::Upsert => 'Create or Update',
 
     };
 

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Drupal\bulk_import_tools\Schema;
 
 /**
- *
+ * Provides schema information for hreflang import data.
  */
 final class HreflangSchema implements ImportSchemaInterface {
 
   /**
-   *
+   * {@inheritdoc}
    */
   public function label(): string {
 
@@ -19,7 +19,7 @@ final class HreflangSchema implements ImportSchemaInterface {
   }
 
   /**
-   *
+   * {@inheritdoc}
    */
   public function requiredColumns(): array {
 
@@ -32,7 +32,7 @@ final class HreflangSchema implements ImportSchemaInterface {
   }
 
   /**
-   *
+   * {@inheritdoc}
    */
   public function optionalColumns(): array {
 

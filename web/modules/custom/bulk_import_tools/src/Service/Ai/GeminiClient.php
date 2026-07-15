@@ -10,7 +10,7 @@ use GuzzleHttp\ClientInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- *
+ * Gemini client for generating normalized JSON content from prompts.
  */
 final readonly class GeminiClient {
 

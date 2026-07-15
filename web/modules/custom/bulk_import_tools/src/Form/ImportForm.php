@@ -15,7 +15,7 @@ use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- *
+ * Form class to import redirects and hreflangs.
  */
 final class ImportForm extends FormBase {
 
@@ -54,6 +54,17 @@ final class ImportForm extends FormBase {
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
 
+    if ($report = $form_state->get('import_report')) {
+
+      $form['report'] = [
+        '#type' => 'details',
+        '#title' => $this->t('Import Report'),
+        '#open' => TRUE,
+      ];
+
+      $form['report']['summary'] = $this->reportBuilder->build($report);
+    }
+
     $form['description'] = [
       '#markup' => '<p>Upload a CSV/XLS/XLSX file.</p>',
     ];
@@ -90,10 +101,10 @@ final class ImportForm extends FormBase {
       '#type' => 'select',
       '#title' => $this->t('Import Type'),
       '#required' => TRUE,
-      '#default_value' => ImportType::REDIRECT->value,
+      '#default_value' => ImportType::Redirect->value,
       '#options' => [
-        ImportType::REDIRECT->value => 'Redirect',
-        ImportType::HREFLANG->value => 'hreflang',
+        ImportType::Redirect->value => $this->t('Redirect'),
+        ImportType::Hreflang->value => $this->t('hreflang'),
       ],
     ];
 
@@ -101,11 +112,11 @@ final class ImportForm extends FormBase {
       '#type' => 'select',
       '#title' => $this->t('Import Mode'),
       '#required' => TRUE,
-      '#default_value' => ImportMode::UPSERT->value,
+      '#default_value' => ImportMode::Upsert->value,
       '#options' => [
-        ImportMode::CREATE->value => ImportMode::CREATE->label(),
-        ImportMode::UPDATE->value => ImportMode::UPDATE->label(),
-        ImportMode::UPSERT->value => ImportMode::UPSERT->label(),
+        ImportMode::Create->value => ImportMode::Create->label(),
+        ImportMode::Update->value => ImportMode::Update->label(),
+        ImportMode::Upsert->value => ImportMode::Upsert->label(),
       ],
     ];
 
@@ -175,7 +186,8 @@ final class ImportForm extends FormBase {
         normalizeWithAi: (bool) $form_state->getValue('normalize_with_ai'),
       );
 
-      $this->reportBuilder->display($result);
+      $form_state->set('import_report', $result);
+      $form_state->setRebuild(TRUE);
     }
     catch (\Throwable $exception) {
 

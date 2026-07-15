@@ -9,7 +9,7 @@ use Drupal\Core\File\FileSystemInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- *
+ * Service for managing import files.
  */
 final readonly class ImportFileManager {
 
@@ -26,6 +26,8 @@ final readonly class ImportFileManager {
    *   Original uploaded file ID.
    * @param string|null $normalizedUri
    *   AI generated normalized file URI.
+   * @param int|null $normalizedFid
+   *   AI generated normalized file ID.
    */
   public function cleanup(
     ?int $originalFid,
@@ -68,18 +70,10 @@ final readonly class ImportFileManager {
   /**
    * Delete AI generated file.
    */
-
-  /**
-   * Delete AI generated file.
-   */
   private function deletePhysicalFile(string $uri): void {
     try {
 
       $this->fileSystem->delete($uri);
-
-      $this->logger->notice(
-        'Normalized file deleted successfully.',
-      );
     }
     catch (\Throwable $exception) {
 

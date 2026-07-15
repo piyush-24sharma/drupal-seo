@@ -12,7 +12,10 @@ use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
+ * Controller for downloading sample CSV files used by the bulk import tool.
  *
+ * Provides endpoints to download example files (such as redirect and hreflang
+ * samples) packaged with the bulk_import_tools module.
  */
 final class SampleDownloadController extends ControllerBase {
 

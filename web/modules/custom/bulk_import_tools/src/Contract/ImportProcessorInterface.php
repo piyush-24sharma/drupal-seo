@@ -10,7 +10,7 @@ use Drupal\bulk_import_tools\ValueObject\ImportFile;
 use Drupal\bulk_import_tools\ValueObject\ImportResult;
 
 /**
- *
+ * Defines the contract for import processors.
  */
 interface ImportProcessorInterface {
 

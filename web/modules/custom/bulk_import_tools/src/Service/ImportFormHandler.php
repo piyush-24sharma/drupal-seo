@@ -12,7 +12,7 @@ use Drupal\bulk_import_tools\ValueObject\ImportRequest;
 use Drupal\bulk_import_tools\ValueObject\ImportResult;
 
 /**
- *
+ * Handles import form submission and file processing.
  */
 final readonly class ImportFormHandler {
 

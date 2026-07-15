@@ -9,7 +9,10 @@ use Drupal\bulk_import_tools\ValueObject\ImportFile;
 use Drupal\bulk_import_tools\ValueObject\ImportResult;
 
 /**
+ * Provides an interface for import file validators.
  *
+ * Implementations validate uploaded import files and report results,
+ * and indicate which ImportType they support.
  */
 interface ValidatorInterface {
 

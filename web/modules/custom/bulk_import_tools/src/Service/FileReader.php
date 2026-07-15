@@ -10,7 +10,7 @@ use Drupal\Core\File\FileSystemInterface;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
- *
+ * Reads import files and converts them into ImportFile objects.
  */
 final class FileReader {
 
