@@ -8,6 +8,9 @@ use Drupal\bulk_import_tools\Enum\ImportType;
 use Drupal\bulk_import_tools\ValueObject\ImportFile;
 use Drupal\bulk_import_tools\ValueObject\ImportResult;
 
+/**
+ *
+ */
 interface ValidatorInterface {
 
   /**

@@ -11,8 +11,7 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 /**
  * Validates redirect rows from CSV import data.
  */
-final readonly class RedirectRowValidator
-{
+final readonly class RedirectRowValidator {
 
   /**
    * Allowed redirect status codes.
@@ -57,10 +56,18 @@ final readonly class RedirectRowValidator
     // Validate source before normalization.
     if (!$this->isValidSource($rawSource)) {
 
+      $configuredBaseUrl = (string) $this->configFactory
+        ->get('bulk_import_tools.settings')
+        ->get('hreflang.redirect_source_base_url');
+
       $errors[] = new ImportError(
         $line,
         'source',
-        'Source must be an internal path or a URL matching the configured Redirect Source Base URL.'
+        sprintf(
+          'Invalid source "%s". Use an internal path (e.g. "/about-us") or a URL under "%s".',
+          $rawSource,
+          $configuredBaseUrl
+        )
       );
     }
 
@@ -113,7 +120,8 @@ final readonly class RedirectRowValidator
         'source',
         'Duplicate source URL found in uploaded file.'
       );
-    } else {
+    }
+    else {
 
       $knownSources[$source] = TRUE;
     }
@@ -140,8 +148,7 @@ final readonly class RedirectRowValidator
   /**
    * Normalize a path.
    */
-  private function normalizePath(string $path): string
-  {
+  private function normalizePath(string $path): string {
     $path = trim($path);
 
     if ($path === '') {
@@ -168,32 +175,19 @@ final readonly class RedirectRowValidator
   /**
    * Returns TRUE if the URL belongs to the configured source site.
    */
-  private function isAllowedSourceUrl(string $url): bool
-  {
+  private function isAllowedSourceUrl(string $url): bool {
     if (!filter_var($url, FILTER_VALIDATE_URL)) {
       return FALSE;
     }
 
     $configuredBaseUrl = trim((string) $this->configFactory
       ->get('bulk_import_tools.settings')
-      ->get('redirect_source_base_url'));
+      ->get('hreflang.redirect_source_base_url'));
 
     if ($configuredBaseUrl === '') {
       return FALSE;
     }
-    \Drupal::logger('bulk_import_tools')->notice(
-      'Configured=@configured URL=@url ConfigHost=@configHost UrlHost=@urlHost Result=@result',
-      [
-        '@configured' => $configuredBaseUrl,
-        '@url' => $url,
-        '@configHost' => (string) parse_url($configuredBaseUrl, PHP_URL_HOST),
-        '@urlHost' => (string) parse_url($url, PHP_URL_HOST),
-        '@result' => strtolower((string) parse_url($url, PHP_URL_HOST))
-          === strtolower((string) parse_url($configuredBaseUrl, PHP_URL_HOST))
-          ? 'TRUE'
-          : 'FALSE',
-      ]
-    );
+
     return strtolower((string) parse_url($url, PHP_URL_HOST))
       === strtolower((string) parse_url($configuredBaseUrl, PHP_URL_HOST));
   }
@@ -201,8 +195,7 @@ final readonly class RedirectRowValidator
   /**
    * Determines whether the source value is acceptable.
    */
-  private function isValidSource(string $source): bool
-  {
+  private function isValidSource(string $source): bool {
     $source = trim($source);
 
     if ($source === '') {
@@ -221,4 +214,5 @@ final readonly class RedirectRowValidator
 
     return TRUE;
   }
+
 }

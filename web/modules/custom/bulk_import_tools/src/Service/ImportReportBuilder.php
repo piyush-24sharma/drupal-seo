@@ -7,27 +7,39 @@ namespace Drupal\bulk_import_tools\Service;
 use Drupal\bulk_import_tools\ValueObject\ImportResult;
 use Drupal\Core\Messenger\MessengerInterface;
 
-final readonly class ImportReportBuilder
-{
+/**
+ *
+ */
+final readonly class ImportReportBuilder {
 
   public function __construct(
     private MessengerInterface $messenger,
   ) {}
 
-  public function display(ImportResult $result): void
-  {
-
+  /**
+   *
+   */
+  public function display(ImportResult $result): void {
     if ($result->hasErrors()) {
 
       foreach ($result->errors() as $error) {
 
+        $column = $error->column();
+
         $this->messenger->addError(sprintf(
-          'Row %d (%s): %s',
+          'Row %d%s: %s',
           $error->row(),
-          $error->column(),
+          $column !== '' ? sprintf(' (%s)', $column) : '',
           $error->message(),
         ));
       }
+
+      // Summary message.
+      $this->messenger->addError(sprintf(
+        'Import aborted due to validation errors. No records were imported. Processed: %d | Failed: %d',
+        $result->processed(),
+        $result->failed(),
+      ));
 
       return;
     }
@@ -45,4 +57,5 @@ final readonly class ImportReportBuilder
       $result->failed(),
     ));
   }
+
 }

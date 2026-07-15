@@ -13,8 +13,7 @@ use Drupal\redirect\Entity\Redirect;
 /**
  * Repository class to handle redirects.
  */
-final readonly class RedirectRepository
-{
+final readonly class RedirectRepository {
 
   public function __construct(
     private EntityTypeManagerInterface $entityTypeManager,
@@ -23,8 +22,7 @@ final readonly class RedirectRepository
   /**
    * Redirect storage.
    */
-  private function storage(): EntityStorageInterface
-  {
+  private function storage(): EntityStorageInterface {
     /** @var \Drupal\Core\Entity\EntityStorageInterface $storage */
     $storage = $this->entityTypeManager->getStorage('redirect');
 
@@ -34,8 +32,7 @@ final readonly class RedirectRepository
   /**
    * Find redirect by source path.
    */
-  public function find(string $source): ?Redirect
-  {
+  public function find(string $source): ?Redirect {
 
     $source = $this->normalizeSource($source);
 
@@ -59,8 +56,7 @@ final readonly class RedirectRepository
   /**
    * Redirect exists?
    */
-  public function exists(string $source): bool
-  {
+  public function exists(string $source): bool {
     return $this->find($source) instanceof Redirect;
   }
 
@@ -229,7 +225,8 @@ final readonly class RedirectRepository
       ) {
 
         $destination = parse_url($destination, PHP_URL_PATH) ?: '/';
-      } else {
+      }
+      else {
 
         return $destination;
       }
@@ -292,4 +289,5 @@ final readonly class RedirectRepository
     return $currentDestination === $newDestination
       && $currentStatus === $status;
   }
+
 }

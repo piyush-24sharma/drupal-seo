@@ -23,6 +23,14 @@ services:
       - "@entity_type.manager"
       - "@bulk_import_tools.import_manager"
       - "@bulk_import_tools.ai_import_normalizer"
+      - "@bulk_import_tools.import_file_manager"
+
+  bulk_import_tools.import_file_manager:
+    class: Drupal\bulk_import_tools\Service\ImportFileManager
+    arguments:
+      - "@entity_type.manager"
+      - "@file_system"
+      - "@logger.channel.bulk_import_tools"
 
   bulk_import_tools.import_report_builder:
     class: Drupal\bulk_import_tools\Service\ImportReportBuilder

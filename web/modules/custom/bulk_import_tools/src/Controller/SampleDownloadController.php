@@ -11,8 +11,10 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
-final class SampleDownloadController extends ControllerBase
-{
+/**
+ *
+ */
+final class SampleDownloadController extends ControllerBase {
 
   /**
    * Supported sample files.
@@ -70,4 +72,5 @@ final class SampleDownloadController extends ControllerBase
 
     return $response;
   }
+
 }

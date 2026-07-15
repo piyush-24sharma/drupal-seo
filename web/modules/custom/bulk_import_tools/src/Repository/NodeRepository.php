@@ -8,13 +8,14 @@ use Drupal\bulk_import_tools\Enum\SaveResult;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Drupal\Core\Language\LanguageInterface;
 use Drupal\Core\Language\LanguageManagerInterface;
 use Drupal\node\NodeInterface;
 use Drupal\path_alias\AliasManagerInterface;
 
-final readonly class NodeRepository
-{
+/**
+ *
+ */
+final readonly class NodeRepository {
 
   /**
    * Module settings.
@@ -35,8 +36,8 @@ final readonly class NodeRepository
 
     $this->metatagField = (string) (
       $configFactory
-      ->get(self::SETTINGS)
-      ->get('hreflang.metatag_field')
+        ->get(self::SETTINGS)
+        ->get('hreflang.metatag_field')
       ?? 'field_meta_tags'
     );
   }
@@ -44,8 +45,7 @@ final readonly class NodeRepository
   /**
    * Returns node storage.
    */
-  private function storage(): EntityStorageInterface
-  {
+  private function storage(): EntityStorageInterface {
 
     return $this->entityTypeManager
       ->getStorage('node');
@@ -101,6 +101,7 @@ final readonly class NodeRepository
   /**
    * Resolves a page URL to a node id.
    */
+
   /**
    * Resolves page URL to node id.
    */
@@ -111,8 +112,8 @@ final readonly class NodeRepository
     $path = $this->normalizePageUrl($pageUrl);
 
     /*
-   * Support direct node paths.
-   */
+     * Support direct node paths.
+     */
     if (
       preg_match(
         '#^/node/(\d+)$#',
@@ -194,6 +195,7 @@ final readonly class NodeRepository
 
     return SaveResult::UPDATED;
   }
+
   /**
    * Reads the metatag field.
    */
@@ -318,7 +320,7 @@ final readonly class NodeRepository
    *   EN      => en
    *   en-gb   => en-GB
    *   EN-gb   => en-GB
-   *   x-default => x-default
+   *   x-default => x-default.
    */
   private function normalizeHreflangCode(
     string $langcode,
@@ -353,7 +355,7 @@ final readonly class NodeRepository
    * @return array{
    *   langcode:?string,
    *   path:string,
-   * }
+   *   }
    */
   private function resolveLanguagePath(
     string $path,
@@ -392,4 +394,5 @@ final readonly class NodeRepository
       'path' => $path,
     ];
   }
+
 }

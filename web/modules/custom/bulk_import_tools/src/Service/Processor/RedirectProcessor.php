@@ -15,8 +15,10 @@ use Drupal\bulk_import_tools\ValueObject\ImportFile;
 use Drupal\bulk_import_tools\ValueObject\ImportResult;
 use Psr\Log\LoggerInterface;
 
-final class RedirectProcessor implements ImportProcessorInterface
-{
+/**
+ *
+ */
+final class RedirectProcessor implements ImportProcessorInterface {
 
   /**
    * Required columns.
@@ -44,8 +46,7 @@ final class RedirectProcessor implements ImportProcessorInterface
   /**
    * {@inheritdoc}
    */
-  public function type(): ImportType
-  {
+  public function type(): ImportType {
     return ImportType::REDIRECT;
   }
 
@@ -107,26 +108,22 @@ final class RedirectProcessor implements ImportProcessorInterface
           mode: $mode,
         );
 
-        $this->logger->notice(
-          'Status class=@class value=@value',
-          [
-            '@class' => get_debug_type($status),
-            '@value' => $status instanceof \BackedEnum ? $status->value : (string) $status,
-          ]
-        );
-
         if ($status === SaveResult::CREATED) {
           $result->incrementImported();
-        } elseif ($status === SaveResult::UPDATED) {
+        }
+        elseif ($status === SaveResult::UPDATED) {
           $result->incrementUpdated();
-        } elseif ($status === SaveResult::SKIPPED) {
+        }
+        elseif ($status === SaveResult::SKIPPED) {
           $result->incrementSkipped();
-        } elseif ($status === SaveResult::FAILED) {
+        }
+        elseif ($status === SaveResult::FAILED) {
           $result->incrementFailed();
-        } else {
+        }
+        else {
           throw new \RuntimeException(
             sprintf('Unexpected SaveResult: %s', $status->value)
-          );
+                  );
         }
 
         $this->logger->notice(
@@ -139,7 +136,8 @@ final class RedirectProcessor implements ImportProcessorInterface
             '@f' => $result->failed(),
           ]
         );
-      } catch (\Throwable $exception) {
+      }
+      catch (\Throwable $exception) {
 
         $result->incrementFailed();
 
@@ -149,15 +147,7 @@ final class RedirectProcessor implements ImportProcessorInterface
             '',
             $exception->getMessage(),
           )
-        );
-
-        $this->logger->error(
-          'Redirect import failed on row @row: @message',
-          [
-            '@row' => $index + 2,
-            '@message' => $exception->getMessage(),
-          ]
-        );
+              );
       }
     }
 
@@ -211,4 +201,5 @@ final class RedirectProcessor implements ImportProcessorInterface
       }
     }
   }
+
 }

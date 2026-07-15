@@ -9,8 +9,10 @@ use Drupal\bulk_import_tools\ValueObject\ImportError;
 use Drupal\Core\Language\LanguageManagerInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
-final readonly class HreflangRowValidator
-{
+/**
+ *
+ */
+final readonly class HreflangRowValidator {
 
   public function __construct(
     private LanguageManagerInterface $languageManager,
@@ -81,7 +83,8 @@ final readonly class HreflangRowValidator
         'hreflang',
         'Hreflang is required.',
       );
-    } elseif (
+    }
+    elseif (
       $langcode !== 'x-default'
       && !preg_match(
         '/^[a-z]{2,3}(?:-[A-Za-z]{2})?$/',
@@ -96,14 +99,13 @@ final readonly class HreflangRowValidator
           'Invalid hreflang "%s".',
           $langcode,
         ),
-      );
+          );
     }
-    // elseif (
+    // Elseif (
     //   $langcode !== 'x-default'
     //   && !$this->languageManager->getLanguage(strtolower($langcode))
-    // ) {
-
-    //   $errors[] = new ImportError(
+    // ) {.
+    // $errors[] = new ImportError(
     //     $line,
     //     'hreflang',
     //     sprintf(
@@ -111,8 +113,7 @@ final readonly class HreflangRowValidator
     //       $langcode,
     //     ),
     //   );
-    // }
-
+    // }.
     /*
      * Target URL.
      */
@@ -123,13 +124,14 @@ final readonly class HreflangRowValidator
         'target_url',
         'Target URL is required.',
       );
-    } elseif (!filter_var($targetUrl, FILTER_VALIDATE_URL)) {
+    }
+    elseif (!filter_var($targetUrl, FILTER_VALIDATE_URL)) {
 
       $errors[] = new ImportError(
         $line,
         'target_url',
         'Target URL must be a valid absolute URL.',
-      );
+          );
     }
 
     /*
@@ -151,7 +153,8 @@ final readonly class HreflangRowValidator
           'page_url',
           'Duplicate PAGE_URL + HREFLANG combination.',
         );
-      } else {
+      }
+      else {
 
         $knownPairs[$pair] = TRUE;
       }
@@ -212,4 +215,5 @@ final readonly class HreflangRowValidator
 
     return $host === $currentHost;
   }
+
 }

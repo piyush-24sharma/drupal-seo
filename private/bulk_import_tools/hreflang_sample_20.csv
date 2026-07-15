@@ -1,7 +1,0 @@
-PAGE_URL,HREFLANG,TARGET_URL
-http://localhost:8080/old-home,en,http://localhost:8080/old-home
-http://localhost:8080/en-GB/old-home,en-GB,http://localhost:8080/en-GB/old-home
-http://localhost:8080/fr/old-home,fr,http://localhost:8080/fr/old-home
-http://localhost:8080/about-us-old,en,http://localhost:8080/about-us-old
-http://localhost:8080/fr/about-us-old,fr,http://localhost:8080/fr/about-us-old
-http://localhost:8080/en-GB/about-us-old,en-GB,http://localhost:8080/en-GB/about-us-old

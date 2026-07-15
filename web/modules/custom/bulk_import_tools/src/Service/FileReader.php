@@ -9,8 +9,10 @@ use Drupal\bulk_import_tools\ValueObject\ImportFile;
 use Drupal\Core\File\FileSystemInterface;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
-final class FileReader
-{
+/**
+ *
+ */
+final class FileReader {
 
   /**
    * Header aliases.
@@ -20,7 +22,6 @@ final class FileReader
     // -----------------------------------------------------------------
     // Redirect
     // -----------------------------------------------------------------
-
     'source' => 'source',
     'old_url' => 'source',
     'from' => 'source',
@@ -39,7 +40,6 @@ final class FileReader
     // -----------------------------------------------------------------
     // Hreflang
     // -----------------------------------------------------------------
-
     'page_url' => 'page_url',
     'source_url' => 'page_url',
     'url' => 'page_url',
@@ -68,8 +68,7 @@ final class FileReader
   /**
    * Read uploaded file.
    */
-  public function read(string $filepath): ImportFile
-  {
+  public function read(string $filepath): ImportFile {
 
     // Convert Drupal stream wrapper to real filesystem path.
     $filepath = $this->fileSystem->realpath($filepath);
@@ -107,8 +106,7 @@ final class FileReader
   /**
    * Read CSV file.
    */
-  private function readCsv(string $filepath): ImportFile
-  {
+  private function readCsv(string $filepath): ImportFile {
 
     $rows = [];
 
@@ -139,17 +137,17 @@ final class FileReader
   /**
    * Read XLS/XLSX.
    */
-  private function readSpreadsheet(string $filepath): ImportFile
-  {
+  private function readSpreadsheet(string $filepath): ImportFile {
 
     try {
 
       $reader = IOFactory::createReaderForFile($filepath);
       $spreadsheet = $reader->load($filepath);
-    } catch (\Throwable $e) {
+    }
+    catch (\Throwable $e) {
       throw new ImportException(
         'Unable to identify a valid Excel file. ' . $e->getMessage()
-      );
+          );
     }
 
     $rows = $spreadsheet
@@ -191,7 +189,7 @@ final class FileReader
 
     foreach ($rows as $row) {
 
-      $row = array_pad($row, count($headers), null);
+      $row = array_pad($row, count($headers), NULL);
 
       $normalized[] = array_combine($headers, $row);
     }
@@ -207,8 +205,7 @@ final class FileReader
   /**
    * Normalize headers.
    */
-  private function normalizeHeaders(array $headers): array
-  {
+  private function normalizeHeaders(array $headers): array {
 
     $normalized = [];
 
@@ -238,8 +235,7 @@ final class FileReader
   /**
    * Validate headers.
    */
-  private function validateHeaders(array $headers): void
-  {
+  private function validateHeaders(array $headers): void {
 
     if (empty($headers)) {
       throw new ImportException('No headers found.');
@@ -264,8 +260,7 @@ final class FileReader
   /**
    * Check if row is empty.
    */
-  private function isEmptyRow(array $row): bool
-  {
+  private function isEmptyRow(array $row): bool {
 
     foreach ($row as $value) {
 
@@ -276,4 +271,5 @@ final class FileReader
 
     return TRUE;
   }
+
 }

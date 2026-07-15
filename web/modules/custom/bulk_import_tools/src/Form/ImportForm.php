@@ -14,8 +14,10 @@ use Drupal\Core\Link;
 use Drupal\Core\Url;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
-final class ImportForm extends FormBase
-{
+/**
+ *
+ */
+final class ImportForm extends FormBase {
 
   /**
    * Handles the import process.
@@ -30,8 +32,7 @@ final class ImportForm extends FormBase
   /**
    * {@inheritdoc}
    */
-  public static function create(ContainerInterface $container): static
-  {
+  public static function create(ContainerInterface $container): static {
 
     $instance = new static();
 
@@ -44,16 +45,14 @@ final class ImportForm extends FormBase
   /**
    * {@inheritdoc}
    */
-  public function getFormId(): string
-  {
+  public function getFormId(): string {
     return 'bulk_import_tools_import_form';
   }
 
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state): array
-  {
+  public function buildForm(array $form, FormStateInterface $form_state): array {
 
     $form['description'] = [
       '#markup' => '<p>Upload a CSV/XLS/XLSX file.</p>',
@@ -113,7 +112,7 @@ final class ImportForm extends FormBase
     $form['import_file'] = [
       '#type' => 'managed_file',
       '#title' => $this->t('Import File'),
-      '#upload_location' => 'private://bulk_import_tools/',
+      '#upload_location' => 'private://bulk_import_tools/uploads/',
       '#upload_validators' => [
         'FileExtension' => [
           'extensions' => 'csv xls xlsx',
@@ -149,8 +148,7 @@ final class ImportForm extends FormBase
   /**
    * {@inheritdoc}
    */
-  public function validateForm(array &$form, FormStateInterface $form_state): void
-  {
+  public function validateForm(array &$form, FormStateInterface $form_state): void {
 
     if (empty($form_state->getValue('import_file'))) {
       $form_state->setErrorByName(
@@ -163,8 +161,7 @@ final class ImportForm extends FormBase
   /**
    * {@inheritdoc}
    */
-  public function submitForm(array &$form, FormStateInterface $form_state): void
-  {
+  public function submitForm(array &$form, FormStateInterface $form_state): void {
 
     try {
 
@@ -179,13 +176,15 @@ final class ImportForm extends FormBase
       );
 
       $this->reportBuilder->display($result);
-    } catch (\Throwable $exception) {
+    }
+    catch (\Throwable $exception) {
 
       $this->messenger()->addError(
         $this->t('Import failed: @message', [
           '@message' => $exception->getMessage(),
         ])
-      );
+          );
     }
   }
+
 }

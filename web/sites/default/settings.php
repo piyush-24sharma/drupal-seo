@@ -889,4 +889,4 @@ $databases['default']['default'] = array (
   'autoload' => 'core/modules/mysql/src/Driver/Database/mysql/',
 );
 $settings['config_sync_directory'] = 'sites/default/files/config_F1_BLy7mfxU-PjeT47xYc-XybnQCjE-o-NvghWRRiWpEIgTvgcxRhjP3QpbfDKgs2ZLBihq8nA/sync';
-$settings['file_private_path'] = '/var/www/html/drupal11-import-tool/private';
+$settings['file_private_path'] = DRUPAL_ROOT . '/sites/default/files/private';

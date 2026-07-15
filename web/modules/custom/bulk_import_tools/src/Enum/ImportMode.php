@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\bulk_import_tools\Enum;
 
+/**
+ *
+ */
 enum ImportMode: string {
 
   case CREATE = 'create';
@@ -12,6 +15,9 @@ enum ImportMode: string {
 
   case UPSERT = 'upsert';
 
+  /**
+   *
+   */
   public function label(): string {
 
     return match ($this) {

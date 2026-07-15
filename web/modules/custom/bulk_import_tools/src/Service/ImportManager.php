@@ -10,8 +10,10 @@ use Drupal\bulk_import_tools\ValueObject\ImportRequest;
 use Drupal\bulk_import_tools\ValueObject\ImportResult;
 use Drupal\bulk_import_tools\Contract\ImportProcessorInterface;
 
-final class ImportManager
-{
+/**
+ *
+ */
+final class ImportManager {
 
   /**
    * @param iterable<ImportProcessorInterface> $processors
@@ -21,6 +23,9 @@ final class ImportManager
     private readonly iterable $processors,
   ) {}
 
+  /**
+   *
+   */
   public function process(
     ImportRequest $request,
   ): ImportResult {
@@ -70,4 +75,5 @@ final class ImportManager
       )
     );
   }
+
 }

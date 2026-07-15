@@ -11,6 +11,9 @@ use Drupal\Core\File\FileExists;
 use Drupal\Core\File\FileSystemInterface;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
+/**
+ *
+ */
 final readonly class AiImportNormalizer {
 
   private const CONFIG_NAME = 'bulk_import_tools.settings';
@@ -131,7 +134,7 @@ final readonly class AiImportNormalizer {
 
     $rows = $spreadsheet
       ->getActiveSheet()
-      ->toArray(null, TRUE, TRUE, FALSE);
+      ->toArray(NULL, TRUE, TRUE, FALSE);
 
     $normalized = [];
 

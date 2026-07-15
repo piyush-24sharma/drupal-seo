@@ -9,6 +9,9 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use GuzzleHttp\ClientInterface;
 use Psr\Log\LoggerInterface;
 
+/**
+ *
+ */
 final readonly class GeminiClient {
 
   private const CONFIG_NAME = 'bulk_import_tools.settings';
