@@ -1,4 +1,0 @@
-bulk_import_tools.import:
-  route_name: bulk_import_tools.import
-  title: 'Import'
-  base_route: bulk_import_tools.import

@@ -1,7 +1,0 @@
-hreflang:
-  metatag_field: field_meta_tags
-ai:
-  enabled: false
-  api_key: ''
-  model: gemini-flash-latest
-  max_rows: 250

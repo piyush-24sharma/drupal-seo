@@ -1,4 +1,0 @@
-administer bulk import tools:
-  title: 'Administer Bulk Import Tools'
-  description: 'Import redirects and hreflang files.'
-  restrict access: true
